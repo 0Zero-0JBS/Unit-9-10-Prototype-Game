@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 
 public class GameManager : MonoBehaviour
 {
@@ -32,7 +33,6 @@ public class GameManager : MonoBehaviour
     [Header("Tetrominoes")]
     public GameObject[] tetrominoes;
     private GameObject currentTetromino;
-    private GameObject previewTetromino;
 
     public GridScript fromGridScript;
     public float movementFrequency = 0.8f;
@@ -40,7 +40,15 @@ public class GameManager : MonoBehaviour
 
     private bool gameStarted = false;
 
-    private Vector2 previewTetrominoPosition = new Vector2(1.9f, 1.5f);
+    private List<GameObject> previewTetrominoes = new List<GameObject>();
+
+    [Header("Preview Settings")]
+    public Vector2[] previewTetrominoPositions = new Vector2[]
+    {
+        new Vector2(1.78f, 1.5f),  // Slot 0 (Next piece)
+        new Vector2(1.78f, 0.5f),  // Slot 1 (2nd upcoming)
+        new Vector2(1.78f, -0.5f)  // Slot 2 (3rd upcoming)
+    };
     
     //Touchscreen controls code.
     private Vector2 startPos;
@@ -202,8 +210,8 @@ public class GameManager : MonoBehaviour
     void SpawnTetromino()
     {
         int index = Random.Range(0, tetrominoes.Length);
-        int previewIndex = Random.Range(0, tetrominoes.Length);
-        GameObject parentToSpawn = !gameStarted ? tetrominoes[index] : previewTetromino;
+        GameObject parentToSpawn = !gameStarted ? tetrominoes[index] : previewTetrominoes[0];
+        //                         ^            ^                    ^
 
         // My grid cells (4, 18) converted to my 0.34 world coordinates
         float spawnX = fromGridScript.gridOrigin.x + (5 * fromGridScript.cellSize);
@@ -220,17 +228,31 @@ public class GameManager : MonoBehaviour
         {
             gameStarted = true;
             currentTetromino = Instantiate(tetrominoes[index], new Vector3(spawnX, spawnY, 0), Quaternion.identity);
-            previewTetromino = Instantiate(tetrominoes[previewIndex], previewTetrominoPosition, Quaternion.identity);
-            previewTetromino.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
         }
         else
         {
-            previewTetromino.transform.localPosition = new Vector2(spawnX, spawnY);
-            currentTetromino = previewTetromino;
-            currentTetromino.transform.localScale = Vector3.one;
+            // Grabs the first piece from the list and remove's it from the queue
+            currentTetromino = previewTetrominoes[0];
+            previewTetrominoes.RemoveAt(0);
 
-            previewTetromino = Instantiate(tetrominoes[previewIndex], previewTetrominoPosition, Quaternion.identity);
-            previewTetromino.transform.localScale = new Vector3(0.5f, 0.5f, 1f);
+            // Keeps exact original localPosition and scale restoration
+            currentTetromino.transform.localPosition = new Vector2(spawnX, spawnY);
+            currentTetromino.transform.localScale = Vector3.one;
+        }
+
+        // Refills the list up to 3 preview pieces
+        while (previewTetrominoes.Count < 3)
+        {
+            int previewIndex = Random.Range(0, tetrominoes.Length);
+            GameObject newPreview = Instantiate(tetrominoes[previewIndex], previewTetrominoPositions[previewTetrominoes.Count], Quaternion.identity);
+            newPreview.transform.localScale = new Vector3(0.4f, 0.4f, 1f);
+            previewTetrominoes.Add(newPreview);
+        }
+
+        // Update's all 3 preview pieces to their respective slot positions
+        for (int i = 0; i < previewTetrominoes.Count; i++)
+        {
+            previewTetrominoes[i].transform.position = previewTetrominoPositions[i];
         }
 
         if (!IsValidPosition())
@@ -278,7 +300,7 @@ public class GameManager : MonoBehaviour
 
     void CheckForLines()
     {
-        
+        fromGridScript.DeleteRow();
     }
 
     public void Resume()
