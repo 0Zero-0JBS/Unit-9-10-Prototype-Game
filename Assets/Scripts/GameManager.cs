@@ -45,9 +45,9 @@ public class GameManager : MonoBehaviour
     [Header("Preview Settings")]
     public Vector2[] previewTetrominoPositions = new Vector2[]
     {
-        new Vector2(1.78f, 1.5f),  // Slot 0 (Next piece)
-        new Vector2(1.78f, 0.5f),  // Slot 1 (2nd upcoming)
-        new Vector2(1.78f, -0.5f)  // Slot 2 (3rd upcoming)
+        new Vector2(1.785f, 1f),  // Slot 0 (Next piece)
+        new Vector2(1.785f, 0f),  // Slot 1 (2nd upcoming)
+        new Vector2(1.785f, -0.1f)  // Slot 2 (3rd upcoming)
     };
     
     //Touchscreen controls code.
@@ -211,11 +211,10 @@ public class GameManager : MonoBehaviour
     {
         int index = Random.Range(0, tetrominoes.Length);
         GameObject parentToSpawn = !gameStarted ? tetrominoes[index] : previewTetrominoes[0];
-        //                         ^            ^                    ^
-
+        
         // My grid cells (4, 18) converted to my 0.34 world coordinates
         float spawnX = fromGridScript.gridOrigin.x + (5 * fromGridScript.cellSize);
-        float spawnY = fromGridScript.gridOrigin.y + (18 * fromGridScript.cellSize);
+        float spawnY = fromGridScript.gridOrigin.y + (19 * fromGridScript.cellSize);
 
         // The Square Tetromin piece uses 0.17 half-cell offsets so shift it by 0.17
         if (parentToSpawn.transform.childCount > 0 && Mathf.Abs(Mathf.Abs(parentToSpawn.transform.GetChild(0).localPosition.x) - 0.17f) < 0.01f)
@@ -245,7 +244,7 @@ public class GameManager : MonoBehaviour
         {
             int previewIndex = Random.Range(0, tetrominoes.Length);
             GameObject newPreview = Instantiate(tetrominoes[previewIndex], previewTetrominoPositions[previewTetrominoes.Count], Quaternion.identity);
-            newPreview.transform.localScale = new Vector3(0.4f, 0.4f, 1f);
+            newPreview.transform.localScale = new Vector3(0.43f, 0.43f, 1f);
             previewTetrominoes.Add(newPreview);
         }
 
@@ -290,7 +289,7 @@ public class GameManager : MonoBehaviour
                 return false;
             }
 
-            if (pos.y < 20 && fromGridScript.grid[pos.x, pos.y] != null && fromGridScript.grid[pos.x, pos.y].parent != currentTetromino.transform)
+            if (pos.y < 21 && fromGridScript.grid[pos.x, pos.y] != null && fromGridScript.grid[pos.x, pos.y].parent != currentTetromino.transform)
             {
                 return false;
             }

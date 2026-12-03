@@ -1,12 +1,25 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class GridScript : MonoBehaviour
 {
-    public Transform[,] grid = new Transform [10, 20];
+    public Transform[,] grid = new Transform [10, 21];
 
     [Header("Grid Alignment")]
     public Vector2 gridOrigin = new Vector2(-1.93f, -4.23f);
     public float cellSize = 0.34f;
+
+    [Header("Scoring Settings")]
+    public int oneLineScore = 10;
+    public int twoLinesScore = 20;
+    public int threeLinesScore = 60;
+    public int fourLinesScore = 240;
+
+    public Text score;
+
+    private int thisTurnsNumberOfRows = 0;
+
+    private int currentScore = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -17,7 +30,7 @@ public class GridScript : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        
+        UpdateScore();
     }
 
     public Vector2Int Round(Vector3 pos)
@@ -29,12 +42,12 @@ public class GridScript : MonoBehaviour
 
     public bool IsInsideBorder(Vector2Int pos)
     {
-        return pos.x >= 0 && pos.x < 10 && pos.y >= 0 && pos.y < 20;
+        return pos.x >= 0 && pos.x < 10 && pos.y >= 0 && pos.y < 21;
     }
 
     public void UpdateGrid(Transform tetromino)
     {
-        for (int y = 0; y < 20; y++)
+        for (int y = 0; y < 21; y++)
             for (int x = 0; x < 10; x++)
                 if (grid[x, y] != null && grid[x, y].parent == tetromino)
                     grid[x, y] = null;
@@ -42,13 +55,13 @@ public class GridScript : MonoBehaviour
         foreach (Transform block in tetromino)
         {
             Vector2Int pos = Round(block.position);
-            if (pos.y < 20) grid[pos.x, pos.y] = block;
+            if (pos.y < 21) grid[pos.x, pos.y] = block;
         }
     }
 
     public Transform GetTransformAtGridPosition(Vector2Int pos)
     {
-        if(pos.y > 20-1)
+        if(pos.y > 21-1)
         {
             return null;
         }
@@ -73,6 +86,50 @@ public class GridScript : MonoBehaviour
         return true;
     }
 
+    public void UpdateScore()
+    {
+        if (thisTurnsNumberOfRows > 0)
+        {
+            if (thisTurnsNumberOfRows == 1)
+            {
+                oneLineCleared();
+            }
+            else if (thisTurnsNumberOfRows == 2)
+            {
+                twoLinesCleared();
+            }
+            else if (thisTurnsNumberOfRows == 3)
+            {
+                threeLinesCleared();
+            }
+            else if (thisTurnsNumberOfRows == 4)
+            {
+                fourLinesCleared();
+            }
+            thisTurnsNumberOfRows = 0;
+        }
+    }
+
+    public void oneLineCleared()
+    {
+        currentScore += oneLineScore;
+    }
+
+    public void twoLinesCleared()
+    {
+        currentScore += twoLinesScore;
+    }
+
+    public void threeLinesCleared()
+    {
+        currentScore += threeLinesScore;
+    }
+
+    public void fourLinesCleared()
+    {
+        currentScore += fourLinesScore;
+    }
+
     public bool IsRowFull(int y)
     {
         for (int x = 0; x < 10; ++x)
@@ -82,6 +139,9 @@ public class GridScript : MonoBehaviour
                 return false;
             }
         }
+
+        thisTurnsNumberOfRows++;
+
         return true;
     }
 
@@ -110,7 +170,7 @@ public class GridScript : MonoBehaviour
 
     public void AllRowsMoveDown (int y)
     {
-        for (int i = y; i < 20; ++i)
+        for (int i = y; i < 21; ++i)
         {
             RowMoveDown(i);
         }
@@ -118,7 +178,7 @@ public class GridScript : MonoBehaviour
 
     public void DeleteRow ()
     {
-        for (int y = 0; y < 20; ++y)
+        for (int y = 0; y < 21; ++y)
         {
             if (IsRowFull(y))
             {
